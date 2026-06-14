@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\NormalizesBooleanInput;
 use App\Http\Controllers\Concerns\PaginatesLikeDrf;
 use App\Http\Resources\NotaImagenResource;
 use App\Models\Nota;
@@ -12,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 class NotaImagenController extends Controller
 {
-    use PaginatesLikeDrf;
+    use PaginatesLikeDrf, NormalizesBooleanInput;
 
     public function __construct(protected CloudinaryService $cloudinary)
     {
@@ -31,6 +32,8 @@ class NotaImagenController extends Controller
 
     public function store(Request $request)
     {
+        $this->normalizeBooleanInput($request, 'es_principal');
+
         $data = $request->validate([
             'nota' => ['required', 'integer', 'exists:notas,id'],
             'imagen' => ['required', 'file', 'image'],
@@ -65,6 +68,8 @@ class NotaImagenController extends Controller
 
     public function update(Request $request, NotaImagen $notaImagen)
     {
+        $this->normalizeBooleanInput($request, 'es_principal');
+
         $data = $request->validate([
             'nota' => ['sometimes', 'required', 'integer', 'exists:notas,id'],
             'imagen' => ['sometimes', 'file', 'image'],

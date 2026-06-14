@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\NormalizesBooleanInput;
 use App\Http\Controllers\Concerns\PaginatesLikeDrf;
 use App\Http\Resources\GrupoImagenesResource;
 use App\Models\GrupoImagenes;
@@ -10,7 +11,7 @@ use Illuminate\Http\Request;
 
 class GrupoImagenesController extends Controller
 {
-    use PaginatesLikeDrf;
+    use PaginatesLikeDrf, NormalizesBooleanInput;
 
     public function __construct(protected CloudinaryService $cloudinary)
     {
@@ -29,6 +30,8 @@ class GrupoImagenesController extends Controller
 
     public function store(Request $request)
     {
+        $this->normalizeBooleanInput($request, 'es_principal');
+
         $data = $request->validate([
             'producto' => ['required', 'integer', 'exists:productos,id'],
             'imagen' => ['required', 'file', 'image'],
@@ -55,6 +58,8 @@ class GrupoImagenesController extends Controller
 
     public function update(Request $request, GrupoImagenes $grupoImagen)
     {
+        $this->normalizeBooleanInput($request, 'es_principal');
+
         $data = $request->validate([
             'producto' => ['sometimes', 'required', 'integer', 'exists:productos,id'],
             'imagen' => ['sometimes', 'file', 'image'],

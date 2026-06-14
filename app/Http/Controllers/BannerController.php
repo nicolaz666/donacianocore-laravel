@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\NormalizesBooleanInput;
 use App\Http\Controllers\Concerns\PaginatesLikeDrf;
 use App\Http\Resources\BannerResource;
 use App\Models\Banner;
@@ -12,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 class BannerController extends Controller
 {
-    use PaginatesLikeDrf;
+    use PaginatesLikeDrf, NormalizesBooleanInput;
 
     public function __construct(protected CloudinaryService $cloudinary)
     {
@@ -25,6 +26,8 @@ class BannerController extends Controller
 
     public function store(Request $request)
     {
+        $this->normalizeBooleanInput($request, 'activo');
+
         $data = $request->validate([
             'tipo' => ['required', Rule::in(['video', 'imagenes'])],
             'video' => ['nullable', 'file'],
@@ -54,6 +57,8 @@ class BannerController extends Controller
 
     public function update(Request $request, Banner $banner)
     {
+        $this->normalizeBooleanInput($request, 'activo');
+
         $data = $request->validate([
             'tipo' => ['sometimes', 'required', Rule::in(['video', 'imagenes'])],
             'video' => ['nullable', 'file'],
