@@ -1,0 +1,27 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Handle X-XSRF-Token Header
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # NOTA: se eliminó la regla por defecto de Laravel que redirige (301)
+    # las URLs con "/" final hacia la misma URL sin "/". Esta API replica
+    # la convención de Django REST Framework de aceptar rutas con "/" final
+    # (ej. /api/productos/), y esa redirección rompería peticiones POST/PUT
+    # desde el frontend (algunos clientes convierten POST a GET en un 301).
+    # El middleware TrimTrailingSlash maneja esto internamente sin redirigir.
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
