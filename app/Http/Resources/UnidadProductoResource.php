@@ -15,7 +15,14 @@ class UnidadProductoResource extends JsonResource
             'estado' => $this->estado,
             'fechaCreacion' => $this->fechaCreacion,
             'producto' => new ProductoResource($this->whenLoaded('producto', $this->producto)),
-            'venta' => $this->venta_id,
+            'venta' => $this->whenLoaded('venta', fn() => [
+                'id' => $this->venta->id,
+                'cliente' => $this->venta->cliente ? [
+                    'id'       => $this->venta->cliente->id,
+                    'nombre'   => $this->venta->cliente->nombre,
+                    'apellido' => $this->venta->cliente->apellido,
+                ] : null,
+            ]),
         ];
     }
 }

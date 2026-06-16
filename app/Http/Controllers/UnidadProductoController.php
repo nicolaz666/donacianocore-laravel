@@ -15,7 +15,7 @@ class UnidadProductoController extends Controller
     public function index(Request $request)
     {
         return $this->paginated(
-            UnidadProducto::with('producto.categoria', 'producto.imagenes'),
+            UnidadProducto::with('producto.categoria', 'producto.imagenes', 'venta.cliente'),
             UnidadProductoResource::class,
             $request
         );
@@ -35,12 +35,12 @@ class UnidadProductoController extends Controller
             'estado' => $data['estado'],
         ]);
 
-        return new UnidadProductoResource($unidad->load('producto.categoria', 'producto.imagenes'));
+        return new UnidadProductoResource($unidad->load('producto.categoria', 'producto.imagenes', 'venta.cliente'));
     }
 
     public function show(UnidadProducto $unidadproducto)
     {
-        return new UnidadProductoResource($unidadproducto->load('producto.categoria', 'producto.imagenes'));
+        return new UnidadProductoResource($unidadproducto->load('producto.categoria', 'producto.imagenes', 'venta.cliente'));
     }
 
     public function update(Request $request, UnidadProducto $unidadproducto)
@@ -63,7 +63,7 @@ class UnidadProductoController extends Controller
 
         $unidadproducto->save();
 
-        return new UnidadProductoResource($unidadproducto->load('producto.categoria', 'producto.imagenes'));
+        return new UnidadProductoResource($unidadproducto->load('producto.categoria', 'producto.imagenes', 'venta.cliente'));
     }
 
     public function cambiarEstado(Request $request, UnidadProducto $unidadproducto)
@@ -74,7 +74,7 @@ class UnidadProductoController extends Controller
             $unidadproducto->estado = $nuevoEstado;
             $unidadproducto->save();
 
-            return new UnidadProductoResource($unidadproducto->load('producto.categoria', 'producto.imagenes'));
+            return new UnidadProductoResource($unidadproducto->load('producto.categoria', 'producto.imagenes', 'venta.cliente'));
         }
 
         return response()->json(['error' => 'Estado no proporcionado'], 400);
